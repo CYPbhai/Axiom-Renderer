@@ -1,33 +1,26 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <fstream>
+#include <sstream>
 #include <cmath>
-
-const char* vertexShaderSource = 
-"#version 330 core\n"
-"layout(location = 0) in vec3 aPos;\n"
-"layout(location = 1) in vec3 aColor;\n"
-"out vec3 vertexColor;\n"
-"void main()\n"
-"{\n"
-"	gl_Position = vec4(aPos, 1.0);\n"
-"	vertexColor = aColor;\n"
-"}\0";
-
-const char* fragmentShaderSource =
-"#version 330 core\n"
-"in vec3 vertexColor;\n"
-"uniform vec3 uniformColor;\n"
-"uniform float mixValue;\n"
-"out vec4 FragColor;\n"
-"void main()\n"
-"{\n"
-"	FragColor = vec4(mix(vertexColor, uniformColor, mixValue), 1);\n"
-"}\0";
 
 void framebufferSizeCallback(GLFWwindow* window, int width, int height)
 {
 	glViewport(0, 0, width, height);
+}
+
+std::string ReadTextFile(const std::string& path)
+{
+	std::ifstream infStream{ path, std::ios::in };
+	if (!infStream)
+	{
+		std::cerr << "Could not open the file at: " << path << "\n";
+		return {};
+	}
+	std::stringstream buffer{};
+	buffer << infStream.rdbuf();
+	return buffer.str();
 }
 
 unsigned int CreateShaderProgram(const char* vertexSource, const char* fragmentSource)
@@ -73,6 +66,13 @@ unsigned int CreateShaderProgram(const char* vertexSource, const char* fragmentS
 	glDeleteShader(fragmentShader);
 
 	return shaderProgram;
+}
+
+unsigned int LoadShaderProgram(const std::string& vertexShaderPath, const std::string& fragmentShaderPath)
+{
+	std::string vertexSource = ReadTextFile(vertexShaderPath);
+	std::string fragmentSource = ReadTextFile(fragmentShaderPath);
+	return CreateShaderProgram(vertexSource.c_str(), fragmentSource.c_str());
 }
 
 int main()
@@ -139,7 +139,7 @@ int main()
 
 	glBindVertexArray(0);
 
-	unsigned int shaderProgram = CreateShaderProgram(vertexShaderSource, fragmentShaderSource);
+	unsigned int shaderProgram = LoadShaderProgram("shaders/basic.vert", "shaders/basic.frag");
 
 	// Wireframe mode
 	// glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);

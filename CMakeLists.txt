@@ -31,4 +31,10 @@ add_executable(AxiomRenderer
 	src/main.cpp
 )
 
+add_custom_command(TARGET AxiomRenderer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/shaders
+        $<TARGET_FILE_DIR:AxiomRenderer>/shaders
+)
+
 target_link_libraries(AxiomRenderer PRIVATE glfw glm glad)
