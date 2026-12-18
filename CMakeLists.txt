@@ -29,6 +29,7 @@ target_include_directories(glad PUBLIC third_party/glad/include)
 # Our program
 add_executable(AxiomRenderer
 	src/main.cpp
+	src/shader.cpp
 )
 
 add_custom_command(TARGET AxiomRenderer POST_BUILD
