@@ -26,6 +26,10 @@ FetchContent_MakeAvailable(glfw glm)
 add_library(glad third_party/glad/src/glad.c)
 target_include_directories(glad PUBLIC third_party/glad/include)
 
+# stb: Image loader
+add_library(stb third_party/stb/src/stb_image.cpp)
+target_include_directories(stb PUBLIC third_party/stb/include)
+
 # Our program
 add_executable(AxiomRenderer
 	src/main.cpp
@@ -36,6 +40,9 @@ add_custom_command(TARGET AxiomRenderer POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/shaders
         $<TARGET_FILE_DIR:AxiomRenderer>/shaders
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/textures
+        $<TARGET_FILE_DIR:AxiomRenderer>/textures
 )
 
-target_link_libraries(AxiomRenderer PRIVATE glfw glm glad)
+target_link_libraries(AxiomRenderer PRIVATE glfw glm glad stb)

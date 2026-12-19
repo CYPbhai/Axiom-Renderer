@@ -2,6 +2,7 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <cmath>
+#include <stb_image.h>
 
 #include "shader.h"
 
@@ -14,11 +15,11 @@ void runScene(GLFWwindow* window)
 {
 	float vertices[] =
 	{
-		// position			// color
-		-0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, // bottom - left
-		-0.5f,  0.5f, 0.0f, 0.0f, 1.0f, 0.0f, // top - left
-		 0.5f,  0.5f, 0.0f,	0.0f, 0.0f, 1.0f, // top - right
-		 0.5f, -0.5f, 0.0f,	0.0f, 1.0f, 1.0f// bottom - right
+		// position			// texture coordinates
+		-0.5f, -0.5f, 0.0f, 0.0f, 0.0f,// bottom - left
+		-0.5f,  0.5f, 0.0f, 0.0f, 1.0f,// top - left
+		 0.5f,  0.5f, 0.0f,	1.0f, 1.0f,// top - right
+		 0.5f, -0.5f, 0.0f,	1.0f, 0.0f // bottom - right
 	};
 
 	unsigned int indices[] =
@@ -26,7 +27,7 @@ void runScene(GLFWwindow* window)
 		0, 1, 2, // first triangle
 		3, 0, 2 // second triangle
 	};
-
+	
 	unsigned int VAO, VBO, EBO;
 	glGenVertexArrays(1, &VAO);
 	glGenBuffers(1, &VBO);
@@ -39,18 +40,71 @@ void runScene(GLFWwindow* window)
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(0));
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(0));
 	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
 
 	glBindVertexArray(0);
 
 	Shader shader("shaders/basic.vert", "shaders/basic.frag");
 
+	unsigned int texture1;
+	glGenTextures(1, &texture1);
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, texture1);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	stbi_set_flip_vertically_on_load(true);
+
+	int width, height, nrChannels;
+	unsigned char* data = stbi_load("textures/wallpaper1.jpg", &width, &height, &nrChannels, 0);
+
+	if (data)
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else
+	{
+		std::cerr << "Failed to load texture.\n";
+	}
+
+	stbi_image_free(data);
+
+	unsigned int texture2;
+	glGenTextures(1, &texture2);
+	glActiveTexture(GL_TEXTURE1);
+	glBindTexture(GL_TEXTURE_2D, texture2);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	data = stbi_load("textures/wallpaper2.jpg", &width, &height, &nrChannels, 0);
+
+	if (data)
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else
+	{
+		std::cerr << "Failed to load texture.\n";
+	}
+
+	stbi_image_free(data);
 	// Wireframe mode
 	// glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
+	shader.use();
+	shader.setInt("texture1", 0);
+	shader.setInt("texture2", 1);
 	while (!glfwWindowShouldClose(window))
 	{
 		glClearColor(0.1f, 0.12f, 0.2f, 1.0f);
@@ -66,7 +120,6 @@ void runScene(GLFWwindow* window)
 		shader.use();
 
 		shader.setFloat("mixValue", mixValue);
-		shader.setVec3("uniformColor", r, g, b);
 
 		glBindVertexArray(VAO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
@@ -77,6 +130,8 @@ void runScene(GLFWwindow* window)
 	glDeleteBuffers(1, &EBO);
 	glDeleteBuffers(1, &VBO);
 	glDeleteVertexArrays(1, &VAO);
+	glDeleteTextures(1, &texture1);
+	glDeleteTextures(1, &texture2);
 }
 
 int main()

@@ -1,13 +1,14 @@
 #version 330 core
 
-in vec3 vertexColor;
+in vec2 texCoord;
 
-out vec4 FragColor;
+out vec4 fragColor;
 
-uniform vec3 uniformColor;
+uniform sampler2D texture1;
+uniform sampler2D texture2;
 uniform float mixValue;
 
 void main()
 {
-	FragColor = vec4(mix(vertexColor, uniformColor, mixValue), 1);
+	fragColor = vec4(mix(texture(texture1, texCoord).rgb, texture(texture2, texCoord).rgb, mixValue), 1.0);
 }
